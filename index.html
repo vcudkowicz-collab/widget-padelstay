@@ -94,8 +94,7 @@
 
 <script>
 var CONFIG = {
-  markup: 1.10,          /* +10 % vs tarif direct */
-  arrondi: 10,           /* nuit arrondie aux 10 € supérieurs */
+  /* les prix de data.json sont les tarifs PadelStay définitifs (déjà arrondis aux 10 € supérieurs) */
   minPlancher: 2,        /* jamais moins de 2 nuits */
   menage: 400,           /* frais de ménage par séjour */
   contactEmail: "vcudkowicz@gmail.com"
@@ -111,7 +110,7 @@ function dispo(j){ return !!DATA[j]; }
 function minNuits(j){ var e = DATA[j]; return Math.max(CONFIG.minPlancher, (e && e.m) || CONFIG.minPlancher); }
 function prixAffiche(j){
   var e = DATA[j]; if(!e || !e.d) return 0;
-  return Math.ceil((e.d * CONFIG.markup) / CONFIG.arrondi) * CONFIG.arrondi;
+  return e.d;
 }
 function fmt(n){ return n.toLocaleString("fr-FR") + " €"; }
 function fmtDate(j){
