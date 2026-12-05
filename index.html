@@ -94,7 +94,8 @@
 
 <script>
 var CONFIG = {
-  /* les prix de data.json sont les tarifs PadelStay définitifs (déjà arrondis aux 10 € supérieurs) */
+  /* les prix servis (relais comme data.json) sont les tarifs PadelStay définitifs (déjà arrondis aux 10 € supérieurs) */
+  relais: "https://luxury-pothos-9a1848.netlify.app/api/dispo?villa=reves&canal=padelstay",
   minPlancher: 2,        /* jamais moins de 2 nuits */
   menage: 400,           /* frais de ménage par séjour */
   contactEmail: "vcudkowicz@gmail.com"
@@ -270,9 +271,9 @@ function fallbackCopy(btn){
   catch(e){ btn.textContent = "Sélectionnez le texte ci-dessus"; }
 }
 
-fetch("data.json").then(function(r){ return r.json(); }).then(function(d){
-  DATA = d.data || {};
-  GENERE = d.genere_le || "";
+function demarre(data, genere){
+  DATA = data || {};
+  GENERE = genere || "";
   var ks = Object.keys(DATA).sort();
   if(ks.length){ maxDate = new Date(ks[ks.length-1]+"T12:00:00"); }
   shell(); render(); update();
@@ -282,9 +283,27 @@ fetch("data.json").then(function(r){ return r.json(); }).then(function(d){
       "Demande sans engagement · Devis définitif sous 24 h · Tarifs actualisés le " +
       dd.toLocaleDateString("fr-FR", {day:"numeric", month:"short", year:"numeric"}) + " · Partenaire PadelStay";
   }
+}
+function chargeSecours(){
+  return fetch("data.json").then(function(r){ return r.json(); }).then(function(d){
+    demarre(d.data, d.genere_le);
+  });
+}
+/* Source principale : relais Netlify (tarifs Guesty à 30 min près, prix PadelStay calculés côté serveur).
+   Secours : data.json du dépôt (dernier instantané publié). */
+fetch(CONFIG.relais).then(function(r){ return r.json(); }).then(function(d){
+  if(!d || !d.ok || !d.days || !d.days.length) throw new Error("relais");
+  var data = {};
+  d.days.forEach(function(x){
+    if(x.a === 1 && x.p > 0){ data[x.d] = { d: x.p, m: x.m }; }
+  });
+  if(!Object.keys(data).length) throw new Error("relais-vide");
+  demarre(data, d.updated ? new Date(d.updated).toISOString() : "");
 }).catch(function(){
-  document.getElementById("app").innerHTML =
-    '<div class="vdr-load">Disponibilités momentanément indisponibles.<br>Écrivez-nous : ' + CONFIG.contactEmail + '</div>';
+  chargeSecours().catch(function(){
+    document.getElementById("app").innerHTML =
+      '<div class="vdr-load">Disponibilités momentanément indisponibles.<br>Écrivez-nous : ' + CONFIG.contactEmail + '</div>';
+  });
 });
 </script>
 </body>
