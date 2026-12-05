@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Réservation · Villers-sur-Mer</title>
+<style>
+  :root{
+    --vert:#3b9b12; --vert-fonce:#1e4e09; --vert-clair:#9dcd89;
+    --encre:#22281f; --gris:#7a8072; --fond:#ffffff; --sable:#f6f5f0;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{background:transparent;}
+  body{font-family:'Helvetica Neue',Helvetica,Arial,sans-serif; color:var(--encre); padding:6px;}
+  .vdr-box{
+    max-width:430px; margin:0 auto; background:var(--fond);
+    border-radius:14px; box-shadow:0 24px 54px rgba(0,0,0,.10);
+    padding:22px; border:1px solid #ecebe4;
+  }
+  .vdr-head h1{font-size:19px; font-weight:600; letter-spacing:.2px;}
+  .vdr-head p{font-size:12.5px; color:var(--gris); margin-top:3px;}
+  .vdr-cal{margin-top:16px;}
+  .vdr-cal-nav{display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;}
+  .vdr-cal-nav button{
+    border:1px solid #ddd; background:#fff; border-radius:50%; width:30px; height:30px;
+    font-size:15px; cursor:pointer; color:var(--encre);
+  }
+  .vdr-cal-nav button:disabled{opacity:.3; cursor:default;}
+  .vdr-cal-nav .vdr-mois{font-size:14px; font-weight:600; text-transform:capitalize;}
+  .vdr-grid{display:grid; grid-template-columns:repeat(7,1fr); gap:3px;}
+  .vdr-dow{font-size:10px; color:var(--gris); text-align:center; padding:4px 0; text-transform:uppercase;}
+  .vdr-day{
+    position:relative; border-radius:9px; text-align:center; padding:7px 0 4px;
+    font-size:12.5px; cursor:pointer; border:1px solid transparent; min-height:40px;
+  }
+  .vdr-day .px{display:block; font-size:8.5px; color:var(--gris); margin-top:1px;}
+  .vdr-day.libre:hover{border-color:var(--vert-clair);}
+  .vdr-day.off{color:#c9c9c2; cursor:default; text-decoration:line-through;}
+  .vdr-day.vide{cursor:default;}
+  .vdr-day.sel{background:var(--vert); color:#fff;}
+  .vdr-day.sel .px{color:#eaf5e2;}
+  .vdr-day.inter{background:var(--vert-clair); color:var(--encre);}
+  .vdr-day.inter .px{color:var(--vert-fonce);}
+  .vdr-info{
+    margin-top:12px; background:var(--sable); border-radius:10px; padding:12px 14px;
+    font-size:12.5px; line-height:1.55;
+  }
+  .vdr-info b{font-weight:600;}
+  .vdr-total{display:flex; justify-content:space-between; margin-top:4px;}
+  .vdr-total .mt{font-size:16px; font-weight:700; color:var(--vert-fonce);}
+  .vdr-note{font-size:10.5px; color:var(--gris); margin-top:6px;}
+  .vdr-form{margin-top:14px; display:none;}
+  .vdr-form.on{display:block;}
+  .vdr-form input,.vdr-form textarea,.vdr-form select{
+    width:100%; border:1px solid #ddd; border-radius:9px; padding:9px 11px;
+    font-size:13px; margin-top:7px; font-family:inherit; background:#fff; color:var(--encre);
+  }
+  .vdr-form textarea{resize:vertical; min-height:52px;}
+  .vdr-btn{
+    display:block; width:100%; margin-top:12px; padding:12px;
+    background:var(--vert); color:#fff; border:none; border-radius:28px;
+    font-size:14.5px; font-weight:600; cursor:pointer; letter-spacing:.2px;
+  }
+  .vdr-btn:hover{background:var(--vert-fonce);}
+  .vdr-btn:disabled{background:#cfd4ca; cursor:default;}
+  .vdr-ok{display:none; margin-top:14px; background:#eef7e8; border-radius:10px; padding:14px; font-size:12.5px; line-height:1.6;}
+  .vdr-ok.on{display:block;}
+  .vdr-ok textarea{
+    width:100%; border:1px dashed #b7cfa6; border-radius:8px; background:#fff;
+    font-size:11px; font-family:inherit; padding:8px; margin-top:8px; min-height:120px; color:var(--encre);
+  }
+  .vdr-ok .ligne{display:flex; gap:8px; margin-top:8px;}
+  .vdr-ok .ligne button, .vdr-ok .ligne a{
+    flex:1; text-align:center; padding:9px; border-radius:20px; font-size:12.5px; font-weight:600;
+    text-decoration:none; cursor:pointer; border:1px solid var(--vert); color:var(--vert-fonce); background:#fff;
+  }
+  .vdr-ok .ligne button{background:var(--vert); color:#fff;}
+  .vdr-foot{margin-top:12px; font-size:10px; color:var(--gris); text-align:center;}
+  .vdr-err{color:#a33; font-size:11.5px; margin-top:6px; display:none;}
+  .vdr-load{text-align:center; color:var(--gris); font-size:12.5px; padding:30px 0;}
+</style>
+</head>
+<body>
+<div class="vdr-box">
+  <div class="vdr-head">
+    <h1>Votre séjour à Villers-sur-Mer</h1>
+    <p>Piscine chauffée, jacuzzi &amp; terrain de padel privé</p>
+  </div>
+
+  <div id="app"><div class="vdr-load">Chargement des disponibilités…</div></div>
+
+  <div class="vdr-foot" id="foot">Demande sans engagement · Devis définitif confirmé sous 24 h · Partenaire PadelStay</div>
+</div>
+
+<script>
+var CONFIG = {
+  markup: 1.10,          /* +10 % vs tarif direct */
+  arrondi: 10,           /* nuit arrondie aux 10 € supérieurs */
+  minPlancher: 2,        /* jamais moins de 2 nuits */
+  menage: 400,           /* frais de ménage par séjour */
+  contactEmail: "vcudkowicz@gmail.com"
+};
+var DATA = {}, GENERE = "";
+var sel = {in:null, out:null};
+var today = new Date(); today.setHours(0,0,0,0);
+var curYM = [today.getFullYear(), today.getMonth()];
+var maxDate = today;
+
+function iso(d){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function dispo(j){ return !!DATA[j]; }
+function minNuits(j){ var e = DATA[j]; return Math.max(CONFIG.minPlancher, (e && e.m) || CONFIG.minPlancher); }
+function prixAffiche(j){
+  var e = DATA[j]; if(!e || !e.d) return 0;
+  return Math.ceil((e.d * CONFIG.markup) / CONFIG.arrondi) * CONFIG.arrondi;
+}
+function fmt(n){ return n.toLocaleString("fr-FR") + " €"; }
+function fmtDate(j){
+  var d = new Date(j+"T12:00:00");
+  return d.toLocaleDateString("fr-FR", {weekday:"short", day:"numeric", month:"short", year:"numeric"});
+}
+
+function shell(){
+  document.getElementById("app").innerHTML =
+    '<div class="vdr-cal">' +
+      '<div class="vdr-cal-nav">' +
+        '<button id="prev" aria-label="Mois précédent">‹</button>' +
+        '<span class="vdr-mois" id="mois"></span>' +
+        '<button id="next" aria-label="Mois suivant">›</button>' +
+      '</div>' +
+      '<div class="vdr-grid" id="grid"></div>' +
+    '</div>' +
+    '<div class="vdr-info" id="info">Sélectionnez votre date d’arrivée puis de départ pour voir le prix.</div>' +
+    '<div class="vdr-err" id="err"></div>' +
+    '<div class="vdr-form" id="form">' +
+      '<input type="text" id="f-nom" placeholder="Nom et prénom *">' +
+      '<input type="email" id="f-mail" placeholder="E-mail *">' +
+      '<input type="tel" id="f-tel" placeholder="Téléphone *">' +
+      '<select id="f-pers"><option value="">Nombre de voyageurs</option>' +
+        [2,3,4,5,6,7,8,9,10,11,12].map(function(n){return "<option>"+n+"</option>";}).join("") +
+      '</select>' +
+      '<textarea id="f-msg" placeholder="Votre message (optionnel)"></textarea>' +
+    '</div>' +
+    '<button class="vdr-btn" id="go" disabled>Demander à réserver</button>' +
+    '<div class="vdr-ok" id="ok"></div>';
+  document.getElementById("prev").onclick = function(){ curYM[1]--; if(curYM[1]<0){curYM[1]=11;curYM[0]--;} render(); };
+  document.getElementById("next").onclick = function(){ curYM[1]++; if(curYM[1]>11){curYM[1]=0;curYM[0]++;} render(); };
+  document.getElementById("go").onclick = envoyer;
+}
+
+function render(){
+  var y = curYM[0], m = curYM[1];
+  var first = new Date(y, m, 1);
+  document.getElementById("mois").textContent = first.toLocaleDateString("fr-FR",{month:"long", year:"numeric"});
+  var g = document.getElementById("grid");
+  g.innerHTML = "";
+  ["lu","ma","me","je","ve","sa","di"].forEach(function(d){
+    var c = document.createElement("div"); c.className = "vdr-dow"; c.textContent = d; g.appendChild(c);
+  });
+  var start = (first.getDay()+6)%7;
+  for(var i=0;i<start;i++){ var v=document.createElement("div"); v.className="vdr-day vide"; g.appendChild(v); }
+  var nDays = new Date(y, m+1, 0).getDate();
+  for(var d=1; d<=nDays; d++){
+    var dt = new Date(y,m,d); var j = iso(dt);
+    var cell = document.createElement("div");
+    var ok = dt >= today && dispo(j);
+    cell.className = "vdr-day " + (ok ? "libre" : "off");
+    var px = prixAffiche(j);
+    cell.innerHTML = "<span>"+d+"</span>" + (ok && px ? "<span class='px'>"+px.toLocaleString("fr-FR")+"€</span>" : "<span class='px'>&nbsp;</span>");
+    if(sel.in && j===sel.in) cell.className = "vdr-day sel";
+    else if(sel.out && j===sel.out) cell.className = "vdr-day sel";
+    else if(sel.in && sel.out && j>sel.in && j<sel.out) cell.className = "vdr-day inter";
+    if(ok || (sel.in && !sel.out && j > sel.in && dt >= today)) {
+      (function(jour){ cell.onclick = function(){ pick(jour); }; })(j);
+    }
+    g.appendChild(cell);
+  }
+  var prevOk = new Date(y, m, 1) > new Date(today.getFullYear(), today.getMonth(), 1);
+  document.getElementById("prev").disabled = !prevOk;
+  document.getElementById("next").disabled = new Date(y, m+1, 1) > maxDate;
+}
+
+function pick(j){
+  var err = document.getElementById("err"); err.style.display="none";
+  document.getElementById("ok").className = "vdr-ok";
+  if(!sel.in || (sel.in && sel.out)){ sel = {in:j, out:null}; }
+  else {
+    if(j <= sel.in){ sel = {in:j, out:null}; render(); update(); return; }
+    var d = new Date(sel.in+"T12:00:00"); var fin = new Date(j+"T12:00:00"); var nuits=0; var libre=true;
+    while(d < fin){ if(!dispo(iso(d))) { libre=false; break; } nuits++; d.setDate(d.getDate()+1); }
+    var mini = minNuits(sel.in);
+    if(!libre){ err.textContent = "Certaines nuits de cette période ne sont plus disponibles."; err.style.display="block"; sel={in:j,out:null}; }
+    else if(nuits < mini){ err.textContent = "Séjour de "+mini+" nuits minimum pour une arrivée le "+fmtDate(sel.in)+"."; err.style.display="block"; }
+    else { sel.out = j; }
+  }
+  render(); update();
+}
+
+function totalSejour(){
+  var d = new Date(sel.in+"T12:00:00"); var fin = new Date(sel.out+"T12:00:00");
+  var total=0, nuits=0;
+  while(d < fin){ total += prixAffiche(iso(d)); nuits++; d.setDate(d.getDate()+1); }
+  return {total:total, nuits:nuits};
+}
+
+function update(){
+  var info = document.getElementById("info");
+  var form = document.getElementById("form");
+  var go = document.getElementById("go");
+  if(sel.in && sel.out){
+    var t = totalSejour();
+    info.innerHTML =
+      "<b>"+fmtDate(sel.in)+" → "+fmtDate(sel.out)+"</b> · "+t.nuits+" nuit"+(t.nuits>1?"s":"")+
+      "<div class='vdr-total'><span>Hébergement (estimation)</span><span class='mt'>"+fmt(t.total)+"</span></div>"+
+      "<div class='vdr-total'><span>Frais de ménage</span><span>"+fmt(CONFIG.menage)+"</span></div>"+
+      "<div class='vdr-note'>Estimation indicative — devis définitif confirmé sous 24 h. Taxe de séjour en sus selon barème en vigueur.</div>";
+    form.className = "vdr-form on";
+    go.disabled = false;
+  } else if(sel.in){
+    info.innerHTML = "Arrivée le <b>"+fmtDate(sel.in)+"</b> — choisissez votre date de départ (séjour de "+minNuits(sel.in)+" nuits minimum).";
+    form.className = "vdr-form"; go.disabled = true;
+  } else {
+    info.textContent = "Sélectionnez votre date d’arrivée puis de départ pour voir le prix.";
+    form.className = "vdr-form"; go.disabled = true;
+  }
+}
+
+function envoyer(){
+  var nom = document.getElementById("f-nom").value.trim();
+  var mail = document.getElementById("f-mail").value.trim();
+  var tel = document.getElementById("f-tel").value.trim();
+  var pers = document.getElementById("f-pers").value;
+  var msg = document.getElementById("f-msg").value.trim();
+  var err = document.getElementById("err");
+  if(!nom || !mail || !tel){ err.textContent = "Merci de renseigner nom, e-mail et téléphone."; err.style.display="block"; return; }
+  err.style.display = "none";
+  var t = totalSejour();
+  var sujet = "Demande de réservation via PadelStay — " + sel.in + " au " + sel.out;
+  var corps = "Demande de réservation — séjour Villers-sur-Mer (partenaire PadelStay)\n\n"
+    + "Arrivée : " + fmtDate(sel.in) + "\nDépart : " + fmtDate(sel.out) + "\nNuits : " + t.nuits + "\n"
+    + "Voyageurs : " + (pers || "non précisé") + "\n\n"
+    + "Estimation hébergement : " + fmt(t.total) + "\nFrais de ménage : " + fmt(CONFIG.menage) + "\n\n"
+    + "Nom : " + nom + "\nE-mail : " + mail + "\nTéléphone : " + tel + "\n"
+    + (msg ? "\nMessage :\n" + msg + "\n" : "")
+    + "\n[source: padelstay]";
+  var ok = document.getElementById("ok");
+  ok.innerHTML =
+    "<b>Dernière étape :</b> envoyez ce récapitulatif par e-mail à <b>" + CONFIG.contactEmail + "</b> — " +
+    "vous recevrez votre devis définitif et le lien de paiement sécurisé sous 24 h." +
+    "<textarea readonly id='recap'></textarea>" +
+    "<div class='ligne'>" +
+      "<button id='copier'>Copier la demande</button>" +
+      "<a id='mailto' href='#'>Ouvrir ma messagerie</a>" +
+    "</div>";
+  document.getElementById("recap").value = "À : " + CONFIG.contactEmail + "\nObjet : " + sujet + "\n\n" + corps;
+  document.getElementById("mailto").href = "mailto:" + CONFIG.contactEmail + "?subject=" + encodeURIComponent(sujet) + "&body=" + encodeURIComponent(corps);
+  document.getElementById("copier").onclick = function(){
+    var btn = this;
+    try {
+      navigator.clipboard.writeText(document.getElementById("recap").value).then(function(){
+        btn.textContent = "Copié ✓";
+      }, function(){ fallbackCopy(btn); });
+    } catch(e){ fallbackCopy(btn); }
+  };
+  ok.className = "vdr-ok on";
+  ok.scrollIntoView({behavior:"smooth", block:"nearest"});
+}
+function fallbackCopy(btn){
+  var ta = document.getElementById("recap");
+  ta.focus(); ta.select();
+  try { document.execCommand("copy"); btn.textContent = "Copié ✓"; }
+  catch(e){ btn.textContent = "Sélectionnez le texte ci-dessus"; }
+}
+
+fetch("data.json").then(function(r){ return r.json(); }).then(function(d){
+  DATA = d.data || {};
+  GENERE = d.genere_le || "";
+  var ks = Object.keys(DATA).sort();
+  if(ks.length){ maxDate = new Date(ks[ks.length-1]+"T12:00:00"); }
+  shell(); render(); update();
+  if(GENERE){
+    var dd = new Date(GENERE);
+    document.getElementById("foot").textContent =
+      "Demande sans engagement · Devis définitif sous 24 h · Tarifs actualisés le " +
+      dd.toLocaleDateString("fr-FR", {day:"numeric", month:"short", year:"numeric"}) + " · Partenaire PadelStay";
+  }
+}).catch(function(){
+  document.getElementById("app").innerHTML =
+    '<div class="vdr-load">Disponibilités momentanément indisponibles.<br>Écrivez-nous : ' + CONFIG.contactEmail + '</div>';
+});
+</script>
+</body>
+</html>
