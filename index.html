@@ -96,6 +96,7 @@
 var CONFIG = {
   /* les prix servis (relais comme data.json) sont les tarifs PadelStay définitifs (déjà arrondis aux 10 € supérieurs) */
   relais: "https://luxury-pothos-9a1848.netlify.app/api/dispo?villa=reves&canal=padelstay",
+  relaisDemande: "https://luxury-pothos-9a1848.netlify.app/api/demande",
   minPlancher: 2,        /* jamais moins de 2 nuits */
   menage: 400,           /* frais de ménage par séjour */
   contactEmail: "vcudkowicz@gmail.com"
@@ -139,6 +140,10 @@ function shell(){
         [2,3,4,5,6,7,8,9,10,11,12].map(function(n){return "<option>"+n+"</option>";}).join("") +
       '</select>' +
       '<textarea id="f-msg" placeholder="Votre message (optionnel)"></textarea>' +
+      '<label style="display:flex;align-items:flex-start;gap:8px;margin-top:10px;font-size:11.5px;color:var(--gris);cursor:pointer;">' +
+        '<input type="checkbox" id="f-consent" style="width:auto;margin:2px 0 0;flex:none;">' +
+        '<span>J’accepte d’être recontacté(e) au sujet de ce séjour.</span>' +
+      '</label>' +
     '</div>' +
     '<button class="vdr-btn" id="go" disabled>Demander à réserver</button>' +
     '<div class="vdr-ok" id="ok"></div>';
@@ -230,9 +235,40 @@ function envoyer(){
   var tel = document.getElementById("f-tel").value.trim();
   var pers = document.getElementById("f-pers").value;
   var msg = document.getElementById("f-msg").value.trim();
+  var consent = document.getElementById("f-consent").checked;
   var err = document.getElementById("err");
   if(!nom || !mail || !tel){ err.textContent = "Merci de renseigner nom, e-mail et téléphone."; err.style.display="block"; return; }
+  if(!consent){ err.textContent = "Merci de cocher la case de consentement."; err.style.display="block"; return; }
   err.style.display = "none";
+  var go = document.getElementById("go");
+  go.disabled = true; go.textContent = "Envoi…";
+  var parts = nom.split(/\s+/);
+  var firstName = parts.shift() || nom;
+  var lastName = parts.join(" ") || "-";
+  var payload = {
+    villa: "reves", in: sel.in, out: sel.out, g: parseInt(pers,10) || CONFIG.minPlancher,
+    firstName: firstName, lastName: lastName, email: mail, phone: tel,
+    consent: true, message: msg, site: "" /* champ piège, laissé vide */
+  };
+  fetch(CONFIG.relaisDemande, {
+    method: "POST", headers: {"content-type":"application/json"}, body: JSON.stringify(payload)
+  }).then(function(r){ return r.json().then(function(j){ return {status:r.status, j:j}; }); })
+  .then(function(res){
+    if(res.j && res.j.ok){ succesAuto(); }
+    else { envoiManuel(nom, mail, tel, pers, msg); }
+  }).catch(function(){ envoiManuel(nom, mail, tel, pers, msg); });
+}
+
+function succesAuto(){
+  var ok = document.getElementById("ok");
+  ok.innerHTML = "<b>Votre demande a bien été envoyée.</b><br>Vous recevrez votre devis définitif et le lien de paiement sécurisé sous 24 h.";
+  ok.className = "vdr-ok on";
+  ok.scrollIntoView({behavior:"smooth", block:"nearest"});
+  var go = document.getElementById("go");
+  go.textContent = "Demande envoyée ✓";
+}
+
+function envoiManuel(nom, mail, tel, pers, msg){
   var t = totalSejour();
   var sujet = "Demande de réservation via PadelStay — " + sel.in + " au " + sel.out;
   var corps = "Demande de réservation — séjour Villers-sur-Mer (partenaire PadelStay)\n\n"
@@ -263,6 +299,8 @@ function envoyer(){
   };
   ok.className = "vdr-ok on";
   ok.scrollIntoView({behavior:"smooth", block:"nearest"});
+  var go = document.getElementById("go");
+  go.disabled = false; go.textContent = "Demander à réserver";
 }
 function fallbackCopy(btn){
   var ta = document.getElementById("recap");
