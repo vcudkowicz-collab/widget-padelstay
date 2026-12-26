@@ -15,30 +15,41 @@
     --titre:'Bebas Neue','Helvetica Neue',Helvetica,Arial,sans-serif;
   }
   *{box-sizing:border-box; margin:0; padding:0;}
-  html,body{background:transparent;}
-  body{font-family:'Helvetica Neue',Helvetica,Arial,sans-serif; color:var(--encre); padding:6px;}
+  html,body{background:transparent; height:100%;}
+  body{font-family:'Helvetica Neue',Helvetica,Arial,sans-serif; color:var(--encre); padding:4px;}
   .vdr-box{
     max-width:430px; margin:0 auto; background:var(--fond);
-    border-radius:16px; box-shadow:0 24px 54px rgba(17,69,32,.08);
-    padding:22px; border:1px solid #e8e0cf;
+    border-radius:14px; box-shadow:0 24px 54px rgba(17,69,32,.08);
+    padding:13px 16px; border:1px solid #e8e0cf;
   }
-  .vdr-head h1{font-family:var(--titre); font-size:26px; font-weight:400; letter-spacing:.3px; line-height:1.1; color:var(--vert);}
-  .vdr-head p{font-size:12.5px; color:var(--gris); margin-top:4px;}
-  .vdr-cal{margin-top:16px;}
-  .vdr-cal-nav{display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;}
+  .vdr-head h1{font-family:var(--titre); font-size:19px; font-weight:400; letter-spacing:.2px; line-height:1.1; color:var(--vert);}
+  .vdr-head p{font-size:11px; color:var(--gris); margin-top:2px;}
+  .vdr-cal{margin-top:9px;}
+  .vdr-cal-nav{display:flex; align-items:center; justify-content:space-between; margin-bottom:5px;}
   .vdr-cal-nav button{
-    border:1px solid #ddd; background:#fff; border-radius:50%; width:30px; height:30px;
-    font-size:15px; cursor:pointer; color:var(--encre);
+    border:1px solid #ddd; background:#fff; border-radius:50%; width:24px; height:24px;
+    font-size:13px; cursor:pointer; color:var(--encre);
   }
   .vdr-cal-nav button:disabled{opacity:.3; cursor:default;}
-  .vdr-cal-nav .vdr-mois{font-family:var(--titre); font-size:17px; font-weight:400; letter-spacing:.3px; text-transform:uppercase; color:var(--vert);}
-  .vdr-grid{display:grid; grid-template-columns:repeat(7,1fr); gap:3px;}
-  .vdr-dow{font-size:10px; color:var(--gris); text-align:center; padding:4px 0; text-transform:uppercase; letter-spacing:.3px;}
+  .vdr-cal-nav .vdr-mois{font-family:var(--titre); font-size:14px; font-weight:400; letter-spacing:.3px; text-transform:uppercase; color:var(--vert);}
+  .vdr-grid{display:grid; grid-template-columns:repeat(7,1fr); gap:2px;}
+  .vdr-dow{font-size:9px; color:var(--gris); text-align:center; padding:2px 0; text-transform:uppercase; letter-spacing:.2px;}
   .vdr-day{
-    position:relative; border-radius:9px; text-align:center; padding:7px 0 4px;
-    font-size:12.5px; cursor:pointer; border:1px solid transparent; min-height:40px;
+    position:relative; border-radius:7px; text-align:center; padding:4px 0 2px;
+    font-size:11px; cursor:pointer; border:1px solid transparent; min-height:28px;
   }
-  .vdr-day .px{display:block; font-size:8.5px; color:var(--gris); margin-top:1px;}
+  .vdr-day .px{display:block; font-size:7.5px; color:var(--gris); margin-top:0;}
+  .vdr-recap{
+    display:none; align-items:center; justify-content:space-between; gap:8px;
+    margin-top:9px; background:var(--sable); border-radius:9px; padding:8px 11px;
+    font-size:11.5px; border:1px solid #efe6d4;
+  }
+  .vdr-recap.on{display:flex;}
+  .vdr-recap b{font-weight:600;}
+  .vdr-modif{
+    background:none; border:none; color:var(--vert); font-size:11px; font-weight:600;
+    text-decoration:underline; cursor:pointer; padding:0; flex:none; white-space:nowrap;
+  }
   .vdr-day.libre:hover{border-color:var(--vert-clair);}
   .vdr-day.off{color:#c9c9c2; cursor:default; text-decoration:line-through;}
   .vdr-day.vide{cursor:default;}
@@ -47,44 +58,46 @@
   .vdr-day.inter{background:var(--vert-clair); color:var(--encre);}
   .vdr-day.inter .px{color:var(--vert-fonce);}
   .vdr-info{
-    margin-top:12px; background:var(--sable); border-radius:10px; padding:12px 14px;
-    font-size:12.5px; line-height:1.55;
+    margin-top:9px; background:var(--sable); border-radius:9px; padding:9px 11px;
+    font-size:11.5px; line-height:1.4;
   }
   .vdr-info b{font-weight:600;}
-  .vdr-total{display:flex; justify-content:space-between; margin-top:4px;}
-  .vdr-total .mt{font-size:16px; font-weight:700; color:var(--vert-fonce);}
-  .vdr-note{font-size:10.5px; color:var(--gris); margin-top:6px;}
-  .vdr-form{margin-top:14px; display:none;}
+  .vdr-total{display:flex; justify-content:space-between; margin-top:3px;}
+  .vdr-total .mt{font-size:14px; font-weight:700; color:var(--vert-fonce);}
+  .vdr-note{font-size:9.5px; color:var(--gris); margin-top:4px;}
+  .vdr-form{margin-top:9px; display:none;}
   .vdr-form.on{display:block;}
+  .vdr-form-row{display:flex; gap:8px;}
+  .vdr-form-row > *{flex:1; min-width:0;}
   .vdr-form input,.vdr-form textarea,.vdr-form select{
-    width:100%; border:1px solid #ddd; border-radius:9px; padding:9px 11px;
-    font-size:13px; margin-top:7px; font-family:inherit; background:#fff; color:var(--encre);
+    width:100%; border:1px solid #ddd; border-radius:8px; padding:7px 9px;
+    font-size:12.5px; margin-top:6px; font-family:inherit; background:#fff; color:var(--encre);
   }
-  .vdr-form textarea{resize:vertical; min-height:52px;}
+  .vdr-form textarea{resize:vertical; min-height:36px;}
   .vdr-btn{
-    display:block; width:100%; margin-top:12px; padding:13px;
+    display:block; width:100%; margin-top:9px; padding:10px;
     background:var(--vert); color:var(--sable); border:none; border-radius:50px;
-    font-family:var(--titre); font-size:17px; font-weight:400; cursor:pointer;
-    letter-spacing:.6px; text-transform:uppercase;
+    font-family:var(--titre); font-size:15px; font-weight:400; cursor:pointer;
+    letter-spacing:.5px; text-transform:uppercase;
   }
   .vdr-btn:hover{background:var(--vert-fonce);}
   .vdr-btn:disabled{background:#cfd4ca; cursor:default;}
-  .vdr-ok{display:none; margin-top:14px; background:#eef7e8; border-radius:10px; padding:14px; font-size:12.5px; line-height:1.6;}
+  .vdr-ok{display:none; margin-top:9px; background:#eef7e8; border-radius:9px; padding:11px; font-size:11.5px; line-height:1.45;}
   .vdr-ok.on{display:block;}
   .vdr-ok textarea{
     width:100%; border:1px dashed #b7cfa6; border-radius:8px; background:#fff;
-    font-size:11px; font-family:inherit; padding:8px; margin-top:8px; min-height:120px; color:var(--encre);
+    font-size:10.5px; font-family:inherit; padding:7px; margin-top:6px; min-height:80px; color:var(--encre);
   }
-  .vdr-ok .ligne{display:flex; gap:8px; margin-top:8px;}
+  .vdr-ok .ligne{display:flex; gap:7px; margin-top:7px;}
   .vdr-ok .ligne button, .vdr-ok .ligne a{
-    flex:1; text-align:center; padding:9px; border-radius:50px; font-family:var(--titre); font-size:14px;
+    flex:1; text-align:center; padding:8px; border-radius:50px; font-family:var(--titre); font-size:13px;
     font-weight:400; letter-spacing:.3px; text-transform:uppercase;
     text-decoration:none; cursor:pointer; border:1px solid var(--vert); color:var(--vert-fonce); background:#fff;
   }
   .vdr-ok .ligne button{background:var(--vert); color:#fff;}
-  .vdr-foot{margin-top:12px; font-size:10px; color:var(--gris); text-align:center;}
-  .vdr-err{color:#a33; font-size:11.5px; margin-top:6px; display:none;}
-  .vdr-load{text-align:center; color:var(--gris); font-size:12.5px; padding:30px 0;}
+  .vdr-foot{margin-top:8px; font-size:9px; color:var(--gris); text-align:center;}
+  .vdr-err{color:#a33; font-size:10.5px; margin-top:5px; display:none;}
+  .vdr-load{text-align:center; color:var(--gris); font-size:12px; padding:20px 0;}
 </style>
 </head>
 <body>
@@ -129,7 +142,7 @@ function fmtDate(j){
 
 function shell(){
   document.getElementById("app").innerHTML =
-    '<div class="vdr-cal">' +
+    '<div class="vdr-cal" id="cal">' +
       '<div class="vdr-cal-nav">' +
         '<button id="prev" aria-label="Mois précédent">‹</button>' +
         '<span class="vdr-mois" id="mois"></span>' +
@@ -137,17 +150,20 @@ function shell(){
       '</div>' +
       '<div class="vdr-grid" id="grid"></div>' +
     '</div>' +
+    '<div class="vdr-recap" id="recap"><span id="recap-txt"></span><button type="button" class="vdr-modif" id="modif">Modifier</button></div>' +
     '<div class="vdr-info" id="info">Sélectionnez votre date d’arrivée puis de départ pour voir le prix.</div>' +
     '<div class="vdr-err" id="err"></div>' +
     '<div class="vdr-form" id="form">' +
       '<input type="text" id="f-nom" placeholder="Nom et prénom *">' +
-      '<input type="email" id="f-mail" placeholder="E-mail *">' +
-      '<input type="tel" id="f-tel" placeholder="Téléphone *">' +
+      '<div class="vdr-form-row">' +
+        '<input type="email" id="f-mail" placeholder="E-mail *">' +
+        '<input type="tel" id="f-tel" placeholder="Téléphone *">' +
+      '</div>' +
       '<select id="f-pers"><option value="">Nombre de voyageurs</option>' +
         [2,3,4,5,6,7,8,9,10,11,12].map(function(n){return "<option>"+n+"</option>";}).join("") +
       '</select>' +
       '<textarea id="f-msg" placeholder="Votre message (optionnel)"></textarea>' +
-      '<label style="display:flex;align-items:flex-start;gap:8px;margin-top:10px;font-size:11.5px;color:var(--gris);cursor:pointer;">' +
+      '<label style="display:flex;align-items:flex-start;gap:7px;margin-top:7px;font-size:10.5px;color:var(--gris);cursor:pointer;">' +
         '<input type="checkbox" id="f-consent" style="width:auto;margin:2px 0 0;flex:none;">' +
         '<span>J’accepte d’être recontacté(e) au sujet de ce séjour.</span>' +
       '</label>' +
@@ -157,6 +173,7 @@ function shell(){
   document.getElementById("prev").onclick = function(){ curYM[1]--; if(curYM[1]<0){curYM[1]=11;curYM[0]--;} render(); };
   document.getElementById("next").onclick = function(){ curYM[1]++; if(curYM[1]>11){curYM[1]=0;curYM[0]++;} render(); };
   document.getElementById("go").onclick = envoyer;
+  document.getElementById("modif").onclick = function(){ sel = {in:null, out:null}; render(); update(); };
 }
 
 function render(){
@@ -214,23 +231,35 @@ function totalSejour(){
   return {total:total, nuits:nuits};
 }
 
+function fmtCourt(j){
+  var d = new Date(j+"T12:00:00");
+  return d.toLocaleDateString("fr-FR", {day:"numeric", month:"short"});
+}
+
 function update(){
   var info = document.getElementById("info");
   var form = document.getElementById("form");
   var go = document.getElementById("go");
+  var cal = document.getElementById("cal");
+  var recap = document.getElementById("recap");
   if(sel.in && sel.out){
     var t = totalSejour();
+    cal.style.display = "none";
+    recap.className = "vdr-recap on";
+    document.getElementById("recap-txt").innerHTML =
+      "<b>"+fmtCourt(sel.in)+" → "+fmtCourt(sel.out)+"</b> · "+t.nuits+" nuit"+(t.nuits>1?"s":"");
     info.innerHTML =
-      "<b>"+fmtDate(sel.in)+" → "+fmtDate(sel.out)+"</b> · "+t.nuits+" nuit"+(t.nuits>1?"s":"")+
       "<div class='vdr-total'><span>Hébergement (estimation)</span><span class='mt'>"+fmt(t.total)+"</span></div>"+
       "<div class='vdr-total'><span>Frais de ménage</span><span>"+fmt(CONFIG.menage)+"</span></div>"+
       "<div class='vdr-note'>Estimation indicative — devis définitif confirmé sous 24 h. Taxe de séjour en sus selon barème en vigueur.</div>";
     form.className = "vdr-form on";
     go.disabled = false;
   } else if(sel.in){
+    cal.style.display = ""; recap.className = "vdr-recap";
     info.innerHTML = "Arrivée le <b>"+fmtDate(sel.in)+"</b> — choisissez votre date de départ (séjour de "+minNuits(sel.in)+" nuits minimum).";
     form.className = "vdr-form"; go.disabled = true;
   } else {
+    cal.style.display = ""; recap.className = "vdr-recap";
     info.textContent = "Sélectionnez votre date d’arrivée puis de départ pour voir le prix.";
     form.className = "vdr-form"; go.disabled = true;
   }
@@ -270,6 +299,7 @@ function succesAuto(){
   var ok = document.getElementById("ok");
   ok.innerHTML = "<b>Votre demande a bien été envoyée.</b><br>Vous recevrez votre devis définitif et le lien de paiement sécurisé sous 24 h.";
   ok.className = "vdr-ok on";
+  document.getElementById("form").className = "vdr-form";
   ok.scrollIntoView({behavior:"smooth", block:"nearest"});
   var go = document.getElementById("go");
   go.textContent = "Demande envoyée ✓";
@@ -289,17 +319,17 @@ function envoiManuel(nom, mail, tel, pers, msg){
   ok.innerHTML =
     "<b>Dernière étape :</b> envoyez ce récapitulatif par e-mail à <b>" + CONFIG.contactEmail + "</b> — " +
     "vous recevrez votre devis définitif et le lien de paiement sécurisé sous 24 h." +
-    "<textarea readonly id='recap'></textarea>" +
+    "<textarea readonly id='recapMail'></textarea>" +
     "<div class='ligne'>" +
       "<button id='copier'>Copier la demande</button>" +
       "<a id='mailto' href='#'>Ouvrir ma messagerie</a>" +
     "</div>";
-  document.getElementById("recap").value = "À : " + CONFIG.contactEmail + "\nObjet : " + sujet + "\n\n" + corps;
+  document.getElementById("recapMail").value = "À : " + CONFIG.contactEmail + "\nObjet : " + sujet + "\n\n" + corps;
   document.getElementById("mailto").href = "mailto:" + CONFIG.contactEmail + "?subject=" + encodeURIComponent(sujet) + "&body=" + encodeURIComponent(corps);
   document.getElementById("copier").onclick = function(){
     var btn = this;
     try {
-      navigator.clipboard.writeText(document.getElementById("recap").value).then(function(){
+      navigator.clipboard.writeText(document.getElementById("recapMail").value).then(function(){
         btn.textContent = "Copié ✓";
       }, function(){ fallbackCopy(btn); });
     } catch(e){ fallbackCopy(btn); }
@@ -310,7 +340,7 @@ function envoiManuel(nom, mail, tel, pers, msg){
   go.disabled = false; go.textContent = "Demander à réserver";
 }
 function fallbackCopy(btn){
-  var ta = document.getElementById("recap");
+  var ta = document.getElementById("recapMail");
   ta.focus(); ta.select();
   try { document.execCommand("copy"); btn.textContent = "Copié ✓"; }
   catch(e){ btn.textContent = "Sélectionnez le texte ci-dessus"; }
