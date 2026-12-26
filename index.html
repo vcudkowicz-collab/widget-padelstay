@@ -4,21 +4,26 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Réservation · Villers-sur-Mer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap" rel="stylesheet">
 <style>
   :root{
-    --vert:#3b9b12; --vert-fonce:#1e4e09; --vert-clair:#9dcd89;
-    --encre:#22281f; --gris:#7a8072; --fond:#ffffff; --sable:#f6f5f0;
+    /* palette rapprochée de la charte padelstay.com (vert encre #114520, fond crème #FFF6EB) */
+    --vert:#114520; --vert-fonce:#0b2f16; --vert-clair:#d9e6d2;
+    --encre:#17331f; --gris:#6f7d6c; --fond:#fffaf2; --sable:#fff6eb;
+    --titre:'Bebas Neue','Helvetica Neue',Helvetica,Arial,sans-serif;
   }
   *{box-sizing:border-box; margin:0; padding:0;}
   html,body{background:transparent;}
   body{font-family:'Helvetica Neue',Helvetica,Arial,sans-serif; color:var(--encre); padding:6px;}
   .vdr-box{
     max-width:430px; margin:0 auto; background:var(--fond);
-    border-radius:14px; box-shadow:0 24px 54px rgba(0,0,0,.10);
-    padding:22px; border:1px solid #ecebe4;
+    border-radius:16px; box-shadow:0 24px 54px rgba(17,69,32,.08);
+    padding:22px; border:1px solid #e8e0cf;
   }
-  .vdr-head h1{font-size:19px; font-weight:600; letter-spacing:.2px;}
-  .vdr-head p{font-size:12.5px; color:var(--gris); margin-top:3px;}
+  .vdr-head h1{font-family:var(--titre); font-size:26px; font-weight:400; letter-spacing:.3px; line-height:1.1; color:var(--vert);}
+  .vdr-head p{font-size:12.5px; color:var(--gris); margin-top:4px;}
   .vdr-cal{margin-top:16px;}
   .vdr-cal-nav{display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;}
   .vdr-cal-nav button{
@@ -26,9 +31,9 @@
     font-size:15px; cursor:pointer; color:var(--encre);
   }
   .vdr-cal-nav button:disabled{opacity:.3; cursor:default;}
-  .vdr-cal-nav .vdr-mois{font-size:14px; font-weight:600; text-transform:capitalize;}
+  .vdr-cal-nav .vdr-mois{font-family:var(--titre); font-size:17px; font-weight:400; letter-spacing:.3px; text-transform:uppercase; color:var(--vert);}
   .vdr-grid{display:grid; grid-template-columns:repeat(7,1fr); gap:3px;}
-  .vdr-dow{font-size:10px; color:var(--gris); text-align:center; padding:4px 0; text-transform:uppercase;}
+  .vdr-dow{font-size:10px; color:var(--gris); text-align:center; padding:4px 0; text-transform:uppercase; letter-spacing:.3px;}
   .vdr-day{
     position:relative; border-radius:9px; text-align:center; padding:7px 0 4px;
     font-size:12.5px; cursor:pointer; border:1px solid transparent; min-height:40px;
@@ -57,9 +62,10 @@
   }
   .vdr-form textarea{resize:vertical; min-height:52px;}
   .vdr-btn{
-    display:block; width:100%; margin-top:12px; padding:12px;
-    background:var(--vert); color:#fff; border:none; border-radius:28px;
-    font-size:14.5px; font-weight:600; cursor:pointer; letter-spacing:.2px;
+    display:block; width:100%; margin-top:12px; padding:13px;
+    background:var(--vert); color:var(--sable); border:none; border-radius:50px;
+    font-family:var(--titre); font-size:17px; font-weight:400; cursor:pointer;
+    letter-spacing:.6px; text-transform:uppercase;
   }
   .vdr-btn:hover{background:var(--vert-fonce);}
   .vdr-btn:disabled{background:#cfd4ca; cursor:default;}
@@ -71,7 +77,8 @@
   }
   .vdr-ok .ligne{display:flex; gap:8px; margin-top:8px;}
   .vdr-ok .ligne button, .vdr-ok .ligne a{
-    flex:1; text-align:center; padding:9px; border-radius:20px; font-size:12.5px; font-weight:600;
+    flex:1; text-align:center; padding:9px; border-radius:50px; font-family:var(--titre); font-size:14px;
+    font-weight:400; letter-spacing:.3px; text-transform:uppercase;
     text-decoration:none; cursor:pointer; border:1px solid var(--vert); color:var(--vert-fonce); background:#fff;
   }
   .vdr-ok .ligne button{background:var(--vert); color:#fff;}
